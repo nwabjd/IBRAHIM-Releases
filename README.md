@@ -1,34 +1,33 @@
 # IBRAHIM Releases
 
-This is the **public binary-release channel** for the IBRAHIM desktop application.
+This public repository is the binary-release channel for the IBRAHIM desktop application. The canonical source repository remains private: [nwabjd/IBRAHIM](https://github.com/nwabjd/IBRAHIM). Do not mirror application source code here.
 
-The canonical source repository is private: [nwabjd/IBRAHIM](https://github.com/nwabjd/IBRAHIM). Do not mirror application source code here.
+## Current distribution model
+- Initial target: unsigned, non-notarized macOS Apple Silicon (arm64) DMG. No paid Apple Developer Program membership or Developer ID Application certificate is available for this project.
+- macOS Gatekeeper may block first launch. Users must use a per-app approval flow if they choose to proceed. Never disable Gatekeeper globally.
+- The app checks the public `manifest.json` at this repository's root. The schema is [releases/manifest.schema.json](releases/manifest.schema.json).
+- The installed app downloads only from the official GitHub Releases URL and verifies the DMG SHA-256 before revealing it in Finder. Installation remains a manual replacement; there is no silent unsigned updater.
+- The Lenovo Ubuntu host remains the private backend/database source of truth. No backend URL, API token, database or credentials belong in this public repository.
 
-## What belongs here
+## Publishing a release
+Do not publish until the private source commit has passed CI, the Apple Silicon DMG has been built and mounted/verified, and a clean-install test has passed against the private backend.
 
-Each production GitHub Release may contain only:
-- A signed and notarized macOS Apple Silicon (arm64) disk image: `IBRAHIM-<version>-arm64.dmg`
-- The electron-builder macOS update manifest: `latest-mac.yml`
-- Any update blockmap assets referenced by that manifest
-- Release notes describing user-visible changes, fixes, and upgrade notes
+Attach the unsigned DMG and a SHA-256 checksum to a GitHub Release. Then publish a root-level `manifest.json` with exactly these fields:
+```json
+{
+  "version": "0.1.0",
+  "channel": "stable",
+  "platform": "darwin",
+  "architecture": "arm64",
+  "minimumMacOS": "13.0",
+  "releasePage": "https://github.com/nwabjd/IBRAHIM-Releases/releases/tag/v0.1.0",
+  "downloadUrl": "https://github.com/nwabjd/IBRAHIM-Releases/releases/download/v0.1.0/IBRAHIM-0.1.0-mac-arm64-unsigned.dmg",
+  "sha256": "REPLACE_WITH_THE_ACTUAL_64_CHARACTER_SHA256",
+  "releaseNotesUrl": "https://github.com/nwabjd/IBRAHIM-Releases/releases/tag/v0.1.0"
+}
+```
 
-The updater will be configured to check this repository's GitHub Releases. It must never require a GitHub token embedded in the installed application.
-
-## Release requirements
-
-Do not publish a production release until all of the following are true:
-
-1. The source commit has passed the private repository's CI checks and release validation.
-2. The macOS app is built for Apple Silicon and signed with the approved Developer ID Application identity.
-3. The app is notarized by Apple and the stapled result is verified.
-4. The update manifest and all referenced assets are attached to the same GitHub Release.
-5. The installed app's updater validates the macOS code signature before applying an update.
-6. A clean-install and in-place-update test has passed on a supported macOS device.
-
-## Current status
-
-This repository is a release-channel scaffold only. No installable app, signed DMG, update manifest, or production release has been published yet.
+The example is documentation only, not a live manifest. Never publish placeholder hashes or URLs. The manifest must point to the exact uploaded file and its independently checked SHA-256.
 
 ## Security
-
-Repository write access is equivalent to permission to publish application updates. Protect the GitHub account with strong MFA/passkeys, keep write access restricted, and review release workflow changes. Never upload source archives, environment files, API keys, database files, signing private keys, or provisioning credentials.
+Repository write access is equivalent to permission to publish application updates. Protect the GitHub account with strong MFA/passkeys, restrict write access, and review release changes. Never upload source archives, environment files, API keys, database files, signing private keys or provisioning credentials.
